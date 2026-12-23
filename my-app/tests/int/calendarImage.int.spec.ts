@@ -25,14 +25,14 @@ describe('pickInitialMonth', () => {
 })
 
 describe('toCalendarImageProps', () => {
-  it('画像の無い行・重複した月を除く', () => {
+  it('画像の無い行を除き、同じ月の複数枚は登録順に残す', () => {
     const media = { id: 1, url: '/a.webp', width: 100, height: 50 } as never
     const { items } = toCalendarImageProps([
       { month: '2026-11-01T12:00:00.000Z', image: media },
       { month: '2026-11-15T12:00:00.000Z', image: media },
       { month: '2026-12-01T12:00:00.000Z', image: 5 },
     ])
-    expect(items.map((i) => i.monthKey)).toEqual(['2026-11'])
+    expect(items.map((i) => i.monthKey)).toEqual(['2026-11', '2026-11'])
     expect(items[0].alt).toBe('はなたねカレンダー 2026年11月')
   })
 })

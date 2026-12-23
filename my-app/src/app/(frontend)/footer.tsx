@@ -55,7 +55,7 @@ export const Footer = async () => {
               </span>
             </h3>
             <p className="text-lg font-bold opacity-80 leading-relaxed">
-              〒680-0000
+              〒680-1155
               <br />
               鳥取県鳥取市中砂見936
               <br />
