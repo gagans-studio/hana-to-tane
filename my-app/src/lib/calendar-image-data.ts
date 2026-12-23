@@ -2,16 +2,13 @@ import type { Calendar } from '@/payload-types'
 import { currentMonthKeyJst } from './event-range'
 import { monthKeyFromDate, pickInitialMonth, type CalendarImageItem } from './calendar-image'
 
-// CMS の登録内容を、カレンダー画像セクションに渡す形（月ごと 1 枚）に直す
+// CMS の登録内容を、カレンダー画像セクションに渡す形（月ごと・同じ月は複数枚可）に直す
 export function toCalendarImageProps(rows: Calendar['images']) {
   const items: CalendarImageItem[] = []
-  const seen = new Set<string>()
   for (const row of rows ?? []) {
     const media = row.image
     if (!row.month || !media || typeof media !== 'object' || !media.url) continue
     const monthKey = monthKeyFromDate(row.month)
-    if (seen.has(monthKey)) continue // 重複は先に登録された方を使う
-    seen.add(monthKey)
     items.push({
       monthKey,
       url: media.url,

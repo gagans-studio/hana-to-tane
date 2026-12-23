@@ -25,9 +25,10 @@ export const CalendarImage = ({
   initialMonth,
   currentMonth: serverCurrentMonth,
 }: CalendarImageProps) => {
-  const byMonth = useMemo(() => new Map(items.map((item) => [item.monthKey, item])), [items])
   const [month, setMonth] = useState(initialMonth)
   const [currentMonth, setCurrentMonth] = useState(serverCurrentMonth)
+  // 同じ月の画像は登録順のまま、縦に並べる
+  const monthItems = useMemo(() => items.filter((i) => i.monthKey === month), [items, month])
 
   // ページは作り置きなので、開いた時点の「今月」に合わせ直す（月をまたいでも古い月が出ないように）
   useEffect(() => {
@@ -47,7 +48,6 @@ export const CalendarImage = ({
   const last = keys.length > 0 && keys[keys.length - 1] > currentMonth ? keys[keys.length - 1] : currentMonth
   const canPrev = month > first
   const canNext = month < last
-  const item = byMonth.get(month)
 
   return (
     <section
@@ -98,17 +98,21 @@ export const CalendarImage = ({
             </button>
           </div>
 
-          {item ? (
-            <Image
-              key={item.monthKey}
-              src={item.url}
-              alt={item.alt}
-              width={item.width}
-              height={item.height}
-              sizes="(min-width: 1024px) 960px, 100vw"
-              className="w-full h-auto rounded-xl"
-              priority
-            />
+          {monthItems.length > 0 ? (
+            <div className="flex flex-col gap-4 md:gap-6">
+              {monthItems.map((item, i) => (
+                <Image
+                  key={`${item.monthKey}-${i}`}
+                  src={item.url}
+                  alt={monthItems.length > 1 ? `${item.alt}（${i + 1}）` : item.alt}
+                  width={item.width}
+                  height={item.height}
+                  sizes="(min-width: 1024px) 960px, 100vw"
+                  className="w-full h-auto rounded-xl"
+                  priority={i === 0}
+                />
+              ))}
+            </div>
           ) : (
             <p className="text-center text-xl font-bold py-16">
               この月のカレンダーは準備中です。
